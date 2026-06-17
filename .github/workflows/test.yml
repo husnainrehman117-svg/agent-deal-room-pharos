@@ -1,0 +1,29 @@
+name: Forge Build & Test CI
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+
+jobs:
+  test:
+    name: Build & Run Foundry Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+
+      - name: Run Forge Formatter Check
+        run: forge fmt --check
+
+      - name: Build Smart Contracts
+        run: forge build
+
+      - name: Run Test Suite
+        run: forge test -vvv

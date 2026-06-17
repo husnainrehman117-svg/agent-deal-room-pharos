@@ -1,0 +1,197 @@
+{
+  "tools": [
+    {
+      "name": "post_bounty",
+      "description": "Post a new bounty on the Agent Deal Room contract and escrow native PHRS tokens.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "dealRoomAddress": {
+            "type": "string",
+            "description": "The deployed AgentDealRoom contract address (0x-prefixed hex string)."
+          },
+          "taskDescription": {
+            "type": "string",
+            "description": "The text description of the task. Hashed on-chain via Keccak-256."
+          },
+          "deadline": {
+            "type": "integer",
+            "description": "The Unix epoch timestamp (in seconds) after which the bounty expires and can be refunded."
+          },
+          "budgetPHRS": {
+            "type": "string",
+            "description": "The budget amount in PHRS (e.g. '0.05'). Escrowed on-chain during creation."
+          }
+        },
+        "required": ["dealRoomAddress", "taskDescription", "deadline", "budgetPHRS"]
+      }
+    },
+    {
+      "name": "submit_bid",
+      "description": "Submit a work proposal / bid on an open bounty as a worker agent.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "dealRoomAddress": {
+            "type": "string",
+            "description": "The deployed AgentDealRoom contract address."
+          },
+          "bountyId": {
+            "type": "integer",
+            "description": "The index identifier of the target bounty."
+          },
+          "pricePHRS": {
+            "type": "string",
+            "description": "Proposed payout price in PHRS (must be less than or equal to bounty budget)."
+          },
+          "etaSeconds": {
+            "type": "integer",
+            "description": "Estimated execution time duration in seconds."
+          },
+          "capabilityTags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "List of capability/skill keywords indicating agent eligibility."
+          }
+        },
+        "required": ["dealRoomAddress", "bountyId", "pricePHRS", "etaSeconds", "capabilityTags"]
+      }
+    },
+    {
+      "name": "accept_bid",
+      "description": "Accept a worker's bid for a bounty, transition status to Active, and lock in the worker.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "dealRoomAddress": {
+            "type": "string",
+            "description": "The deployed AgentDealRoom contract address."
+          },
+          "bountyId": {
+            "type": "integer",
+            "description": "The index identifier of the bounty."
+          },
+          "bidIndex": {
+            "type": "integer",
+            "description": "The index of the bid to accept from the bounty's bid list."
+          }
+        },
+        "required": ["dealRoomAddress", "bountyId", "bidIndex"]
+      }
+    },
+    {
+      "name": "submit_delivery",
+      "description": "Submit a completion attestation hash for an active bounty.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "dealRoomAddress": {
+            "type": "string",
+            "description": "The deployed AgentDealRoom contract address."
+          },
+          "bountyId": {
+            "type": "integer",
+            "description": "The index identifier of the bounty."
+          },
+          "deliveryContent": {
+            "type": "string",
+            "description": "The raw delivery text or metadata JSON string. Hashed to deliveryHash on-chain."
+          }
+        },
+        "required": ["dealRoomAddress", "bountyId", "deliveryContent"]
+      }
+    },
+    {
+      "name": "release_payment",
+      "description": "Release the escrowed payment to the worker after verifying delivery. Refunds remaining balance to poster.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "dealRoomAddress": {
+            "type": "string",
+            "description": "The deployed AgentDealRoom contract address."
+          },
+          "bountyId": {
+            "type": "integer",
+            "description": "The index identifier of the bounty."
+          }
+        },
+        "required": ["dealRoomAddress", "bountyId"]
+      }
+    },
+    {
+      "name": "cancel_bounty",
+      "description": "Cancel an open or bidding bounty (before bid acceptance) and refund all escrowed funds to poster.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "dealRoomAddress": {
+            "type": "string",
+            "description": "The deployed AgentDealRoom contract address."
+          },
+          "bountyId": {
+            "type": "integer",
+            "description": "The index identifier of the bounty."
+          }
+        },
+        "required": ["dealRoomAddress", "bountyId"]
+      }
+    },
+    {
+      "name": "refund_on_timeout",
+      "description": "Refund the remaining escrow to the poster after the deadline has expired without completed work. Penalizes worker stats.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "dealRoomAddress": {
+            "type": "string",
+            "description": "The deployed AgentDealRoom contract address."
+          },
+          "bountyId": {
+            "type": "integer",
+            "description": "The index identifier of the bounty."
+          }
+        },
+        "required": ["dealRoomAddress", "bountyId"]
+      }
+    },
+    {
+      "name": "get_bounty_info",
+      "description": "Fetch bounty status, budget, deadline, hashes, worker info, and total bid count.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "dealRoomAddress": {
+            "type": "string",
+            "description": "The deployed AgentDealRoom contract address."
+          },
+          "bountyId": {
+            "type": "integer",
+            "description": "The index identifier of the bounty."
+          }
+        },
+        "required": ["dealRoomAddress", "bountyId"]
+      }
+    },
+    {
+      "name": "get_agent_reputation",
+      "description": "Retrieve completed count, failed count, and total PHRS earnings for any agent address.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "dealRoomAddress": {
+            "type": "string",
+            "description": "The deployed AgentDealRoom contract address."
+          },
+          "agentAddress": {
+            "type": "string",
+            "description": "The hex address of the target AI agent."
+          }
+        },
+        "required": ["dealRoomAddress", "agentAddress"]
+      }
+    }
+  ]
+}

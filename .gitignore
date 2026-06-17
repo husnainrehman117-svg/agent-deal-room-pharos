@@ -1,0 +1,7 @@
+lib/
+out/
+cache/
+broadcast/
+.env
+.env.local
+!.env.example
